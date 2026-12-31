@@ -1,4 +1,4 @@
-"""FastAPI backend — imports the same engine the Vercel function runs."""
+"""FastAPI backend. Imports the same engine the Vercel function runs."""
 import sys
 from pathlib import Path
 

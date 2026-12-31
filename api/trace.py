@@ -1,6 +1,6 @@
-"""AgentTrace Lab engine — pure stdlib.
+"""AgentTrace Lab engine. Pure stdlib.
 
-Normalises agent run traces (simple steps format, LangSmith-style runs, or
+Normalises agent run traces (simple steps format, LangSmith-style runs or
 OpenTelemetry spans) and analyses them for loops, retries, latency and token
 hotspots, cost, idle gaps and the critical path. The same module powers the
 Vercel serverless handler below and the local FastAPI backend.
@@ -10,7 +10,7 @@ import json
 import re
 from http.server import BaseHTTPRequestHandler
 
-# USD per 1M tokens (input, output). Estimates only — override per request.
+# USD per 1M tokens (input, output). Estimates only. Override per request.
 PRICING = [
     ("gpt-4o-mini", 0.15, 0.60),
     ("gpt-4o", 2.50, 10.00),
@@ -96,7 +96,7 @@ def normalise(trace):
                 raw = trace[k]
                 break
         if raw is None:
-            raise ValueError("Expected a list of steps, or an object with steps/runs/spans.")
+            raise ValueError("Expected a list of steps or an object with steps/runs/spans.")
     elif isinstance(trace, list):
         raw = trace
     else:
@@ -228,8 +228,8 @@ def analyse(trace, pricing_override=None):
                 f"Steps {[g['index'] + 1 for g in group]} repeat the same call; "
                 f"{round(sum(g['duration_ms'] for g in group))} ms and "
                 f"${sum(g['cost_usd'] for g in group):.4f} spent on repeats.",
-                "Add a max-iteration / visited-state guard in the graph, or make the "
-                "tool result change the agent's next decision.")
+                "Stop it repeating: set a limit on how many times this step may run, "
+                "or make the result actually change what the agent does next.")
     # Name cycles A→B→A→B.
     names = [s["name"] for s in steps]
     for a in set(names):
@@ -238,9 +238,9 @@ def analyse(trace, pricing_override=None):
                 pairs = sum(1 for i in range(len(names) - 1)
                             if {names[i], names[i + 1]} == {a, b} and names[i] != names[i + 1])
                 if pairs >= 4:
-                    add("high", f"Ping-pong cycle between '{a}' and '{b}'",
-                        f"The run alternates between these nodes {pairs} times.",
-                        "Give the router a progress check (new facts gathered?) and a hard hop limit.")
+                    add("high", f"Going back and forth: '{a}' ↔ '{b}'",
+                        f"The run bounces between these two steps {pairs} times without finishing.",
+                        "Check whether each round brings anything new and set a hard limit on rounds.")
     # Retries after errors.
     for s in errors:
         later = [x for x in steps if x["index"] > s["index"] and x["name"] == s["name"]]
@@ -248,18 +248,18 @@ def analyse(trace, pricing_override=None):
             add("medium", f"'{s['name']}' errored then retried {len(later)}×",
                 f"Step {s['index'] + 1} failed" + (f" ({s['error']})" if s["error"] else "") +
                 f"; the same step ran again at step(s) {[x['index'] + 1 for x in later]}.",
-                "Retry with backoff + changed input, and cap attempts; identical retries rarely heal.")
+                "Wait a bit longer between tries, change something before retrying and cap the attempts. Trying the exact same thing rarely fixes it.")
     if errors:
         add("high" if len(errors) >= 3 else "medium",
             f"{len(errors)} of {len(steps)} steps errored",
             "Failing: " + ", ".join(f"#{s['index'] + 1} {s['name']}" for s in errors[:8]) + ".",
-            "Add typed error handling per node so one failure degrades the answer instead of the run.")
+            "Handle the failure inside that step, so one error makes the answer a bit worse instead of killing the whole run.")
     # Latency concentration.
     slowest = max(steps, key=lambda s: s["duration_ms"])
     if wall and slowest["duration_ms"] / wall > 0.5 and len(steps) > 2:
-        add("medium", f"'{slowest['name']}' is {slowest['latency_share']}% of wall time",
+        add("medium", f"'{slowest['name']}' takes {slowest['latency_share']}% of the total time",
             f"Step {slowest['index'] + 1} took {round(slowest['duration_ms'])} ms of {round(wall)} ms.",
-            "Profile this node first: smaller model, streaming, caching, or parallelise its inputs.")
+            "Start here. This is where your time goes. Try a smaller model, stream the reply, cache repeats or run its inputs side by side.")
     # Idle gaps between top-level sequential steps.
     ordered = sorted(steps, key=lambda s: s["start_ms"])
     gaps = [(ordered[i + 1]["start_ms"] - ordered[i]["end_ms"], ordered[i], ordered[i + 1])
@@ -267,27 +267,27 @@ def analyse(trace, pricing_override=None):
     big = [g for g in gaps if wall and g[0] > 0.15 * wall]
     if big:
         g, prev, nxt = max(big, key=lambda x: x[0])
-        add("low", f"{round(g)} ms idle gap before '{nxt['name']}'",
+        add("low", f"Nothing happened for {round(g)} ms before '{nxt['name']}'",
             f"Nothing ran between step {prev['index'] + 1} ending and step {nxt['index'] + 1} starting.",
-            "Check for a blocking call, cold start, or a queue wait between these nodes.")
+            "Look for something blocking, a slow start or a queue wait between these steps.")
     # Context growth across LLM calls.
     llm = [s for s in steps if s["tokens_in"] > 0]
     if len(llm) >= 3 and llm[0]["tokens_in"] and llm[-1]["tokens_in"] > 3 * llm[0]["tokens_in"]:
-        add("medium", "Context ballooning across LLM calls",
+        add("medium", "Context ballooning. Each model call carries more text than the last",
             f"Input tokens grew {llm[0]['tokens_in']} → {llm[-1]['tokens_in']} "
             f"({llm[-1]['tokens_in'] / llm[0]['tokens_in']:.1f}×) over {len(llm)} calls.",
-            "Summarise or trim history, cap tool-output size, and pass references instead of full documents.")
+            "Summarise or trim the history, cap how much text tools return and pass links or IDs instead of whole documents.")
     # Token / cost hotspot.
     if total_cost > 0:
         pricey = max(steps, key=lambda s: s["cost_usd"])
         if pricey["cost_usd"] / total_cost > 0.5 and len(steps) > 2:
-            add("low", f"'{pricey['name']}' is {round(100 * pricey['cost_usd'] / total_cost)}% of run cost",
+            add("low", f"'{pricey['name']}' is {round(100 * pricey['cost_usd'] / total_cost)}% of the total cost",
                 f"${pricey['cost_usd']:.4f} of ${total_cost:.4f} (model: {pricey['model'] or 'unknown'}).",
-                "Try a smaller model or a cached/shortened prompt for this node and re-measure quality.")
+                "Try a smaller model or a shorter prompt, for this step. Then check the answer is still good.")
     if not any(s["tokens_in"] or s["tokens_out"] for s in steps):
-        add("info", "No token usage in this trace",
-            "Cost is shown as $0 because no step carries tokens_in/tokens_out.",
-            "Emit usage from your LLM calls (or gen_ai.usage.* span attributes) to unlock cost analysis.")
+        add("info", "No token counts in this log",
+            "Cost shows as $0 because no step says how many tokens it used.",
+            "Add tokens_in / tokens_out to your model steps (or gen_ai.usage.* in OpenTelemetry) and we can price the run.")
 
     sev_weight = {"critical": 25, "high": 15, "medium": 8, "low": 3, "info": 0}
     score = max(0, 100 - sum(sev_weight[f["severity"]] for f in findings))
@@ -325,10 +325,10 @@ def compare(a, b, pricing_override=None):
         "a": {k: ra[k] for k in ("score", "grade", "summary", "findings")},
         "b": {k: rb[k] for k in ("score", "grade", "summary", "findings")},
         "deltas": {k: delta(k) for k in ("wall_ms", "cost_usd", "tokens_in", "tokens_out", "steps", "errors")},
-        "verdict": ("B is faster and cheaper" if rb["summary"]["wall_ms"] < ra["summary"]["wall_ms"]
+        "verdict": ("The second run is faster and cheaper" if rb["summary"]["wall_ms"] < ra["summary"]["wall_ms"]
                     and rb["summary"]["cost_usd"] <= ra["summary"]["cost_usd"] else
-                    "B is slower or costlier — check the deltas" if rb["summary"]["wall_ms"] > ra["summary"]["wall_ms"]
-                    else "Mixed — check the deltas"),
+                    "The second run is slower or costlier. See the numbers below" if rb["summary"]["wall_ms"] > ra["summary"]["wall_ms"]
+                    else "Mixed. Some things better, some worse. See the numbers below"),
     }
 
 

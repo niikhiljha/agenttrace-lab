@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tumhara AI helper atak gaya ya mehenga pada — wajah yahan pakdo · AgentTrace Lab</title>
-<meta name="description" content="Tumhara AI helper atak gaya, slow hua ya mehenga pada — wajah yahan pakdo. Ek click me sample dekho, kuch type nahi karna. Free, kuch save nahi hota.">
+<title>Find out why your AI helper got stuck or cost too much | AgentTrace Lab</title>
+<meta name="description" content="Find out why your AI helper got stuck, ran slowly or cost too much. Try a sample in one click. Nothing to type. Free and nothing is saved.">
 <style>
 :root{--bg:#0b1020;--card:#141a30;--card2:#1a2140;--text:#e8ecf8;--muted:#9aa6c7;--accent:#6ee7a8;--accent2:#7cc4ff;--warn:#ffd166;--bad:#ff7b7b;--border:#26305a}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
@@ -52,20 +52,21 @@ button{min-height:44px}button.big{font-size:17px;padding:14px 22px}
 <body>
 <div class="wrap">
 <header>
-<p class="plain-line">Tumhara AI helper atak gaya, slow hua ya mehenga pada — wajah yahan pakdo.</p>
-<div class="example"><b>Maan lo tumhare paas</b> ek AI helper hai jise tumne ek kaam diya, aur wo ek hi
-search baar-baar dohrata raha — time bhi gaya, paisa bhi. Us kaam ki step-by-step list yahan dalo;
-ye bata dega atak kahan hua, kitna time-paisa laga, aur pehle kya theek karna hai.</div>
-<p class="sub" style="margin-top:14px"><b style="color:var(--text)">AgentTrace Lab</b> — technical detail:
-paste the log of one agent run and see loops, slow steps, cost, and what to fix first. Free, no sign-up, nothing is stored.</p>
+<p class="plain-line">Find out why your AI helper got stuck or cost too much.</p>
+<div class="example"><b>Imagine you have</b> an AI helper and you gave it a job. It kept running
+the same search again and again. That wasted time and money. Paste the step by step list from that
+job here. This page shows where it got stuck, what it cost and what to fix first.</div>
+<p class="sub" style="margin-top:14px"><b style="color:var(--text)">AgentTrace Lab</b> is the
+technical name for this page. Paste the log of one agent run. You will see loops, slow steps and the
+cost. It also tells you what to fix first. Free, no sign-up and nothing is stored.</p>
 </header>
 
 <section class="card">
-<label>Pehle ek click me try karo — kuch type nahi karna, result turant dikhega:</label>
+<label>Try it in one click first. Nothing to type. The result shows at once:</label>
 <div class="row" style="margin:0 0 16px">
-<button class="big" data-sample="looping">Ek click me try karo — atka hua AI dekho</button>
-<button class="ghost" data-sample="healthy">▶ Sahi chala hua kaam</button>
-<button class="ghost" data-sample="failing">▶ Galtiyaan aur dobara koshish</button>
+<button class="big" data-sample="looping">Try it in one click. See a stuck AI helper</button>
+<button class="ghost" data-sample="healthy">▶ A run that went well</button>
+<button class="ghost" data-sample="failing">▶ Errors and retries</button>
 </div>
 <label for="trace">…or paste your own run log (JSON)</label>
 <textarea id="trace" placeholder='[{"name":"planner","type":"llm","model":"gpt-4o-mini","duration_ms":600,"tokens_in":900,"tokens_out":180},{"name":"web_search","type":"tool","duration_ms":900,"input":{"q":"..."}}]'></textarea>
@@ -75,12 +76,12 @@ paste the log of one agent run and see loops, slow steps, cost, and what to fix 
 <button class="ghost" id="clear">Clear</button>
 </div>
 <div class="row">
-<label style="margin:0"><input type="checkbox" id="compareToggle"> Compare two runs — for example, before and after your fix (first run above, second run below)</label>
+<label style="margin:0"><input type="checkbox" id="compareToggle"> Compare two runs, for example before and after your fix (first run above, second run below)</label>
 </div>
-<textarea id="traceB" placeholder="Paste the second run log here (JSON) — for example, the run after your fix" style="display:none;margin-top:10px"></textarea>
+<textarea id="traceB" placeholder="Paste the second run log here (JSON), for example the run after your fix" style="display:none;margin-top:10px"></textarea>
 <details>
 <summary>What formats work? Set your own prices</summary>
-<p class="muted">A plain list of steps works, and so do the common log shapes: <code>{"steps":[...]}</code>, LangSmith-style <code>{"runs":[...]}</code>, and OpenTelemetry <code>{"spans":[...]}</code>. Each step can carry: <code>name, type (llm/tool/agent/retriever), model, duration_ms</code> or <code>start_ms/end_ms, tokens_in, tokens_out, status, error, input, id, parent</code>.</p>
+<p class="muted">A plain list of steps works. The common log shapes work too: <code>{"steps":[...]}</code>, LangSmith-style <code>{"runs":[...]}</code> and OpenTelemetry <code>{"spans":[...]}</code>. Each step can carry: <code>name, type (llm/tool/agent/retriever), model, duration_ms</code> or <code>start_ms/end_ms, tokens_in, tokens_out, status, error, input, id, parent</code>.</p>
 <div class="row">
 <span class="muted">Use my own price, $ per 1M tokens:</span>
 <input type="number" id="priceIn" placeholder="input" min="0" step="0.01">
@@ -95,7 +96,7 @@ paste the log of one agent run and see loops, slow steps, cost, and what to fix 
 <div class="card">
 <div class="meaning" id="plainVerdict"></div>
 <div class="row" style="margin-top:0;align-items:flex-end">
-<div><div class="score" id="score">–</div><div class="muted" id="grade"></div></div>
+<div><div class="score" id="score">-</div><div class="muted" id="grade"></div></div>
 <div class="stats" id="stats" style="flex:1"></div>
 </div>
 <p class="muted" id="critical"></p>
@@ -113,7 +114,7 @@ paste the log of one agent run and see loops, slow steps, cost, and what to fix 
 <div class="card"><h3 style="margin-top:0">Slowest steps</h3><div style="overflow-x:auto"><table id="slowest"></table></div></div>
 </section>
 
-<footer>Built by <b>Nikhil Kumar Jha</b>, Software Engineer (Python · FastAPI · LangGraph · Graph RAG · MCP · AWS). Costs are estimates from per-model prices — set your own above if you need exact billing. Developers: <code>POST /api/trace {"trace":[...]}</code></footer>
+<footer>Built by <b>Nikhil Kumar Jha</b>, Software Engineer (Python · FastAPI · LangGraph · Graph RAG · MCP · AWS). Costs are estimates from per-model prices. Set your own above if you need exact billing. Developers: <code>POST /api/trace {"trace":[...]}</code></footer>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -141,7 +142,7 @@ async function analyse(){
   try{
     const payload={trace:parseTrace($("trace").value.trim(),"Your run log"),pricing:pricing()};
     if($("compareToggle").checked){
-      if(!$("traceB").value.trim())throw new Error("Paste the second run below, or untick the compare box.");
+      if(!$("traceB").value.trim())throw new Error("Paste the second run below or untick the compare box.");
       payload.compare_trace=parseTrace($("traceB").value.trim(),"Second run log");
     }
     const data=await post(payload);
@@ -155,13 +156,13 @@ function render(){
   $("results").style.display="block";
   $("score").textContent=r.score;
   $("score").style.color=r.score>=75?"var(--accent)":r.score>=50?"var(--warn)":"var(--bad)";
-  $("grade").textContent="Run score — grade "+r.grade+" (100 is best)";
+  $("grade").textContent="Run score, grade "+r.grade+" (100 is best)";
   const worst=r.findings.find(f=>f.severity==="critical"||f.severity==="high");
-  $("plainVerdict").textContent="Iska matlab hai: "+(r.findings.length===0
-    ?"ye kaam saaf-suthra chala — AI atka nahi, time aur paisa dono theek lage."
+  $("plainVerdict").textContent="What this means: "+(r.findings.length===0
+    ?"this job ran cleanly. The AI did not get stuck and the time and cost look fine."
     :worst
-      ?"is kaam me gadbad hai. Sabse badi dikkat: "+worst.title+". Neeche pehle wahi theek karo — wahi time aur paisa kha rahi hai."
-      :"kaam chal gaya, par "+r.findings.length+" chhoti dikkat mili. Neeche wale fix kar doge to agli baar ye tez aur sasta chalega.");
+      ?"something went wrong in this job. The biggest problem is this: "+worst.title+". Fix that one first below. It is the one eating your time and money."
+      :"the job finished, but we found "+r.findings.length+" small problem(s). Apply the fixes below and next time it should run faster and cost less.");
   const stats=[["Total time",fmtMs(s.wall_ms)],["Steps",s.steps],["Model calls",s.llm_calls],
     ["Tool calls",s.tool_calls],["Tokens in",s.tokens_in.toLocaleString()],
     ["Tokens out",s.tokens_out.toLocaleString()],["Est. cost","$"+s.cost_usd.toFixed(4)],
@@ -198,11 +199,11 @@ function render(){
 
 function reportMd(){
   const r=lastReport,s=r.summary;
-  let md=`# AgentTrace report — score ${r.score} (${r.grade})\n\n`
+  let md=`# AgentTrace report: score ${r.score} (${r.grade})\n\n`
     +`- Wall time: ${fmtMs(s.wall_ms)} · Steps: ${s.steps} · LLM calls: ${s.llm_calls} · Tool calls: ${s.tool_calls}\n`
     +`- Tokens: ${s.tokens_in} in / ${s.tokens_out} out · Est. cost: $${s.cost_usd.toFixed(4)} · Errors: ${s.errors}\n`
     +`- Critical path: ${r.critical_path.path.join(" → ")} (${fmtMs(r.critical_path.duration_ms)})\n\n## Findings\n`;
-  md+=r.findings.length?r.findings.map(f=>`- **[${f.severity}] ${f.title}** — ${f.detail} Fix: ${f.fix}`).join("\n"):"- None. Clean run.";
+  md+=r.findings.length?r.findings.map(f=>`- **[${f.severity}] ${f.title}**: ${f.detail} Fix: ${f.fix}`).join("\n"):"- None. Clean run.";
   if(lastComparison)md+=`\n\n## A/B\n${lastComparison.verdict}. Score ${lastComparison.a.score} → ${lastComparison.b.score}.`;
   return md+"\n";
 }
@@ -233,7 +234,7 @@ $("dlJson").onclick=()=>lastReport&&download("agenttrace-report.json",
 $("copyMd").onclick=async()=>{
   if(!lastReport)return;
   try{await navigator.clipboard.writeText(reportMd());$("copied").textContent="Copied ✓";}
-  catch(e){$("copied").textContent="Your browser blocked copying — use Download instead.";}
+  catch(e){$("copied").textContent="Your browser blocked copying. Use Download instead.";}
 };
 </script>
 </body>
