@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AgentTrace Lab — Debug agent runs: loops, cost, latency</title>
-<meta name="description" content="Paste a LangGraph / multi-agent run trace and get loop detection, cost and latency breakdown, critical path and fixes. Free, no sign-up, nothing stored.">
+<title>Tumhara AI helper atak gaya ya mehenga pada — wajah yahan pakdo · AgentTrace Lab</title>
+<meta name="description" content="Tumhara AI helper atak gaya, slow hua ya mehenga pada — wajah yahan pakdo. Ek click me sample dekho, kuch type nahi karna. Free, kuch save nahi hota.">
 <style>
 :root{--bg:#0b1020;--card:#141a30;--card2:#1a2140;--text:#e8ecf8;--muted:#9aa6c7;--accent:#6ee7a8;--accent2:#7cc4ff;--warn:#ffd166;--bad:#ff7b7b;--border:#26305a}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
@@ -38,39 +38,54 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;p
 code{background:#0d1328;padding:1px 6px;border-radius:5px}
 details{margin-top:12px}summary{cursor:pointer;font-weight:600}
 footer{color:var(--muted);margin-top:36px;font-size:14px}
-@media(max-width:560px){.wf-row{grid-template-columns:96px 1fr 70px}}
+.plain-line{font-size:clamp(26px,6vw,44px);line-height:1.15;font-weight:800;margin:10px 0 12px;letter-spacing:-.01em}
+.example{background:var(--card);border:1px solid var(--border);border-left:4px solid var(--accent);border-radius:12px;padding:14px 16px;max-width:820px;font-size:16.5px;margin-top:14px}
+.example b{color:var(--accent)}
+.meaning{background:#12251d;border:1px solid #1f4d3a;border-radius:12px;padding:14px 16px;font-size:17px;margin-bottom:14px}
+button{min-height:44px}button.big{font-size:17px;padding:14px 22px}
+@media(max-width:560px){.wf-row{grid-template-columns:86px 1fr 62px}
+ .wrap{padding:14px 12px 48px}header{padding-top:12px}.plain-line{font-size:27px}
+ .card{padding:14px}button.big{width:100%}.score{font-size:42px}
+ input[type=number]{width:96px}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-<h1>Agent<span>Trace</span> Lab</h1>
-<p class="sub">Your agent looped, burned tokens, or took 40 seconds — paste the run trace and see exactly why. Loop &amp; retry detection, cost + latency waterfall, critical path, and a concrete fix for every finding. Nothing is stored.</p>
+<p class="plain-line">Tumhara AI helper atak gaya, slow hua ya mehenga pada — wajah yahan pakdo.</p>
+<div class="example"><b>Maan lo tumhare paas</b> ek AI helper hai jise tumne ek kaam diya, aur wo ek hi
+search baar-baar dohrata raha — time bhi gaya, paisa bhi. Us kaam ki step-by-step list yahan dalo;
+ye bata dega atak kahan hua, kitna time-paisa laga, aur pehle kya theek karna hai.</div>
+<p class="sub" style="margin-top:14px"><b style="color:var(--text)">AgentTrace Lab</b> — technical detail:
+paste the log of one agent run and see loops, slow steps, cost, and what to fix first. Free, no sign-up, nothing is stored.</p>
 </header>
 
 <section class="card">
-<label for="trace">Run trace (JSON)</label>
+<label>Pehle ek click me try karo — kuch type nahi karna, result turant dikhega:</label>
+<div class="row" style="margin:0 0 16px">
+<button class="big" data-sample="looping">Ek click me try karo — atka hua AI dekho</button>
+<button class="ghost" data-sample="healthy">▶ Sahi chala hua kaam</button>
+<button class="ghost" data-sample="failing">▶ Galtiyaan aur dobara koshish</button>
+</div>
+<label for="trace">…or paste your own run log (JSON)</label>
 <textarea id="trace" placeholder='[{"name":"planner","type":"llm","model":"gpt-4o-mini","duration_ms":600,"tokens_in":900,"tokens_out":180},{"name":"web_search","type":"tool","duration_ms":900,"input":{"q":"..."}}]'></textarea>
 <div class="row">
-<button id="analyse">Analyse run</button>
-<button class="ghost" data-sample="healthy">Sample: healthy</button>
-<button class="ghost" data-sample="looping">Sample: looping agent</button>
-<button class="ghost" data-sample="failing">Sample: failing + retries</button>
-<label class="ghost" style="border:1px solid var(--border);background:var(--card2);border-radius:10px;padding:10px 16px;cursor:pointer;margin:0">Upload .json<input id="file" type="file" accept=".json,application/json" hidden></label>
+<button id="analyse">Show me what went wrong</button>
+<label class="ghost" style="border:1px solid var(--border);background:var(--card2);border-radius:10px;padding:10px 16px;cursor:pointer;margin:0">Upload a .json file<input id="file" type="file" accept=".json,application/json" hidden></label>
 <button class="ghost" id="clear">Clear</button>
 </div>
 <div class="row">
-<label style="margin:0"><input type="checkbox" id="compareToggle"> Compare with a second run (A = above, B = below)</label>
+<label style="margin:0"><input type="checkbox" id="compareToggle"> Compare two runs — for example, before and after your fix (first run above, second run below)</label>
 </div>
-<textarea id="traceB" placeholder="Second run trace (JSON) — e.g. after your fix" style="display:none;margin-top:10px"></textarea>
+<textarea id="traceB" placeholder="Paste the second run log here (JSON) — for example, the run after your fix" style="display:none;margin-top:10px"></textarea>
 <details>
-<summary>Accepted formats &amp; pricing override</summary>
-<p class="muted">Simple steps list, <code>{"steps":[...]}</code>, LangSmith-style <code>{"runs":[...]}</code>, or OpenTelemetry <code>{"spans":[...]}</code> (gen_ai.* attributes). Step fields: <code>name, type (llm/tool/agent/retriever), model, duration_ms</code> or <code>start_ms/end_ms, tokens_in, tokens_out, status, error, input, id, parent</code>.</p>
+<summary>What formats work? Set your own prices</summary>
+<p class="muted">A plain list of steps works, and so do the common log shapes: <code>{"steps":[...]}</code>, LangSmith-style <code>{"runs":[...]}</code>, and OpenTelemetry <code>{"spans":[...]}</code>. Each step can carry: <code>name, type (llm/tool/agent/retriever), model, duration_ms</code> or <code>start_ms/end_ms, tokens_in, tokens_out, status, error, input, id, parent</code>.</p>
 <div class="row">
-<span class="muted">Override price $/1M tokens:</span>
+<span class="muted">Use my own price, $ per 1M tokens:</span>
 <input type="number" id="priceIn" placeholder="input" min="0" step="0.01">
 <input type="number" id="priceOut" placeholder="output" min="0" step="0.01">
-<span class="muted">(blank = built-in per-model estimates)</span>
+<span class="muted">(leave blank and we use our per-model estimates)</span>
 </div>
 </details>
 <div class="err" id="err"></div>
@@ -78,26 +93,27 @@ footer{color:var(--muted);margin-top:36px;font-size:14px}
 
 <section id="results" style="display:none">
 <div class="card">
+<div class="meaning" id="plainVerdict"></div>
 <div class="row" style="margin-top:0;align-items:flex-end">
 <div><div class="score" id="score">–</div><div class="muted" id="grade"></div></div>
 <div class="stats" id="stats" style="flex:1"></div>
 </div>
 <p class="muted" id="critical"></p>
 <div class="row">
-<button class="ghost" id="dlMd">Download Markdown report</button>
+<button class="ghost" id="dlMd">Download summary (.md)</button>
 <button class="ghost" id="dlJson">Download JSON</button>
-<button class="ghost" id="copyMd">Copy report</button>
+<button class="ghost" id="copyMd">Copy summary</button>
 <span class="muted" id="copied"></span>
 </div>
 </div>
-<div class="card" id="compareCard" style="display:none"><h3 style="margin-top:0">A/B comparison</h3><div id="compareOut"></div></div>
-<div class="card"><h3 style="margin-top:0">Findings</h3><div id="findings"></div></div>
-<div class="card"><h3 style="margin-top:0">Waterfall</h3><div class="wf" id="waterfall"></div>
-<p class="muted">Green = LLM · Yellow = tool · Blue = other · Red = error</p></div>
+<div class="card" id="compareCard" style="display:none"><h3 style="margin-top:0">Before vs after</h3><div id="compareOut"></div></div>
+<div class="card"><h3 style="margin-top:0">What we found</h3><div id="findings"></div></div>
+<div class="card"><h3 style="margin-top:0">Where the time went</h3><div class="wf" id="waterfall"></div>
+<p class="muted">Each bar is one step, in order. Green = model call · Yellow = tool call · Blue = other · Red = error. Long bar = slow step.</p></div>
 <div class="card"><h3 style="margin-top:0">Slowest steps</h3><div style="overflow-x:auto"><table id="slowest"></table></div></div>
 </section>
 
-<footer>Built by <b>Nikhil Kumar Jha</b>, Software Engineer (Python · FastAPI · LangGraph · Graph RAG · MCP · AWS). API: <code>POST /api/trace {"trace":[...]}</code> · Cost figures are per-model estimates — override above for exact billing.</footer>
+<footer>Built by <b>Nikhil Kumar Jha</b>, Software Engineer (Python · FastAPI · LangGraph · Graph RAG · MCP · AWS). Costs are estimates from per-model prices — set your own above if you need exact billing. Developers: <code>POST /api/trace {"trace":[...]}</code></footer>
 </div>
 <script>
 const $=id=>document.getElementById(id);
@@ -117,16 +133,16 @@ async function post(payload){
 function showErr(msg){const e=$("err");e.textContent=msg;e.style.display=msg?"block":"none";}
 
 function parseTrace(text,label){
-  try{return JSON.parse(text);}catch(e){throw new Error(label+" is not valid JSON: "+e.message);}
+  try{return JSON.parse(text);}catch(e){throw new Error(label+" is not valid JSON, so we could not read it: "+e.message);}
 }
 
 async function analyse(){
   showErr("");
   try{
-    const payload={trace:parseTrace($("trace").value.trim(),"Trace"),pricing:pricing()};
+    const payload={trace:parseTrace($("trace").value.trim(),"Your run log"),pricing:pricing()};
     if($("compareToggle").checked){
-      if(!$("traceB").value.trim())throw new Error("Paste the second run (B) or untick compare.");
-      payload.compare_trace=parseTrace($("traceB").value.trim(),"Second trace");
+      if(!$("traceB").value.trim())throw new Error("Paste the second run below, or untick the compare box.");
+      payload.compare_trace=parseTrace($("traceB").value.trim(),"Second run log");
     }
     const data=await post(payload);
     lastReport=data.report;lastComparison=data.comparison||null;
@@ -139,18 +155,24 @@ function render(){
   $("results").style.display="block";
   $("score").textContent=r.score;
   $("score").style.color=r.score>=75?"var(--accent)":r.score>=50?"var(--warn)":"var(--bad)";
-  $("grade").textContent="Health grade "+r.grade;
-  const stats=[["Wall time",fmtMs(s.wall_ms)],["Steps",s.steps],["LLM calls",s.llm_calls],
+  $("grade").textContent="Run score — grade "+r.grade+" (100 is best)";
+  const worst=r.findings.find(f=>f.severity==="critical"||f.severity==="high");
+  $("plainVerdict").textContent="Iska matlab hai: "+(r.findings.length===0
+    ?"ye kaam saaf-suthra chala — AI atka nahi, time aur paisa dono theek lage."
+    :worst
+      ?"is kaam me gadbad hai. Sabse badi dikkat: "+worst.title+". Neeche pehle wahi theek karo — wahi time aur paisa kha rahi hai."
+      :"kaam chal gaya, par "+r.findings.length+" chhoti dikkat mili. Neeche wale fix kar doge to agli baar ye tez aur sasta chalega.");
+  const stats=[["Total time",fmtMs(s.wall_ms)],["Steps",s.steps],["Model calls",s.llm_calls],
     ["Tool calls",s.tool_calls],["Tokens in",s.tokens_in.toLocaleString()],
     ["Tokens out",s.tokens_out.toLocaleString()],["Est. cost","$"+s.cost_usd.toFixed(4)],
-    ["Errors",s.errors],["Parallelism",s.parallelism+"×"]];
+    ["Errors",s.errors],["Steps at once",s.parallelism+"×"]];
   $("stats").innerHTML=stats.map(([k,v])=>`<div class="stat"><b>${esc(v)}</b><span>${esc(k)}</span></div>`).join("");
-  $("critical").textContent="Critical path ("+fmtMs(r.critical_path.duration_ms)+"): "+r.critical_path.path.join(" → ")
+  $("critical").textContent="The steps that set the total time ("+fmtMs(r.critical_path.duration_ms)+"): "+r.critical_path.path.join(" → ")
     +(s.models.length?" · Models: "+s.models.join(", "):"");
   $("findings").innerHTML=r.findings.length?r.findings.map(f=>
     `<div class="finding ${esc(f.severity)}"><h4><span class="badge">${esc(f.severity)}</span>${esc(f.title)}</h4>
      <p>${esc(f.detail)}</p><p class="fix">Fix: ${esc(f.fix)}</p></div>`).join("")
-    :"<p class='muted'>No issues found — clean run.</p>";
+    :"<p class='muted'>Nothing wrong found. This run looks healthy.</p>";
   const wall=s.wall_ms||1;
   $("waterfall").innerHTML=r.steps.map(st=>{
     const left=100*st.start_ms/wall,width=Math.max(0.4,100*st.duration_ms/wall);
@@ -211,7 +233,7 @@ $("dlJson").onclick=()=>lastReport&&download("agenttrace-report.json",
 $("copyMd").onclick=async()=>{
   if(!lastReport)return;
   try{await navigator.clipboard.writeText(reportMd());$("copied").textContent="Copied ✓";}
-  catch(e){$("copied").textContent="Copy blocked by browser — use Download.";}
+  catch(e){$("copied").textContent="Your browser blocked copying — use Download instead.";}
 };
 </script>
 </body>
